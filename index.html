@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Entry Level Jobs</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #f6f1fb;
+      --bg-soft: #fbf8fe;
+      --card: #ffffff;
+      --card-dark: #222042;
+      --card-dark-2: #2b2852;
+      --text: #201f32;
+      --muted: #8a879d;
+      --line: rgba(32,31,50,.08);
+      --orange: #ff6a00;
+      --orange-2: #ff8a33;
+      --purple: #2b2852;
+      --purple-soft: #efebff;
+      --green: #29b96d;
+      --shadow: 0 18px 40px rgba(25, 20, 54, .10);
+      --shadow-strong: 0 26px 58px rgba(25, 20, 54, .16);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255,106,0,.08), transparent 26%),
+        radial-gradient(circle at 100% 20%, rgba(43,40,82,.08), transparent 28%),
+        linear-gradient(180deg, #f4ecfb 0%, #f9f6fd 100%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      min-height: calc(100vh - 36px);
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeUp .28s ease;
+    }
+
+    .screen.active { display: flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .brand {
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      color: var(--purple);
+    }
+
+    .top-pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.9);
+      border: 1px solid rgba(32,31,50,.06);
+      box-shadow: 0 10px 22px rgba(25,20,54,.06);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--orange);
+    }
+
+    .categories-stage {
+      background: linear-gradient(180deg, var(--card-dark), var(--card-dark-2));
+      border-radius: 34px;
+      padding: 18px 18px 24px;
+      box-shadow: var(--shadow-strong);
+      min-height: calc(100vh - 72px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .categories-stage::before,
+    .categories-stage::after {
+      content: "";
+      position: absolute;
+      border: 2px solid rgba(255,106,0,.35);
+      transform: skew(-24deg);
+      pointer-events: none;
+    }
+
+    .categories-stage::before {
+      width: 120px;
+      height: 72px;
+      right: -30px;
+      top: 120px;
+    }
+
+    .categories-stage::after {
+      width: 158px;
+      height: 88px;
+      left: -24px;
+      bottom: 124px;
+    }
+
+    .swipe-wrap {
+      position: relative;
+      min-height: 398px;
+      margin-top: 6px;
+    }
+
+    .card-stack {
+      position: relative;
+      min-height: 380px;
+    }
+
+    .category-card,
+    .job-card,
+    .question-card {
+      background: rgba(255,255,255,.96);
+      border: 1px solid rgba(32,31,50,.06);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .category-card {
+      position: absolute;
+      inset: 0;
+      min-height: 370px;
+      padding: 0;
+      border: none;
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      will-change: transform;
+      transition: transform .22s ease, box-shadow .18s ease, opacity .22s ease;
+      background: transparent;
+      color: white;
+    }
+
+    .category-card.stack-1 {
+      transform: scale(.96) translateY(10px);
+      opacity: .9;
+    }
+
+    .category-card.stack-2 {
+      transform: scale(.92) translateY(20px);
+      opacity: .78;
+    }
+
+    .category-card.stack-hidden {
+      display: none;
+    }
+
+    .category-card:active,
+    .job-card:active { transform: scale(.985); }
+
+    .cat-shell {
+      position: relative;
+      height: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+    }
+
+    .cat-layer {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 22px;
+      padding: 12px 14px;
+      color: white;
+      box-shadow: 0 14px 26px rgba(0,0,0,.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .cat-layer-1 {
+      top: 12px;
+      width: 64%;
+      background: #9be130;
+      color: #1c2c03;
+      z-index: 1;
+    }
+
+    .cat-layer-2 {
+      top: 30px;
+      width: 74%;
+      background: #f29ca5;
+      color: #491821;
+      z-index: 2;
+    }
+
+    .cat-layer-3 {
+      top: 50px;
+      width: 84%;
+      background: #35c1d2;
+      color: #062b30;
+      z-index: 3;
+    }
+
+    .cat-front {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 86px;
+      bottom: 0;
+      border-radius: 30px;
+      padding: 22px 20px;
+      color: white;
+      z-index: 4;
+      box-shadow: 0 24px 36px rgba(0,0,0,.20);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cat-front.orange { background: linear-gradient(180deg, #ff6a00, #ff5c00); }
+    .cat-front.cyan { background: linear-gradient(180deg, #14b8cf, #0ba6bf); }
+    .cat-front.green { background: linear-gradient(180deg, #89dd23, #71ca14); color: #203008; }
+    .cat-front.pink { background: linear-gradient(180deg, #f09aa4, #eb8592); color: #4a1722; }
+    .cat-front.purple { background: linear-gradient(180deg, #5547d8, #4032c2); }
+    .cat-front.navy { background: linear-gradient(180deg, #2d376f, #222a59); }
+
+    .cat-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mini-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .mini-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.94);
+      color: #1f1f2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.04);
+      flex: 0 0 auto;
+    }
+
+    .heart-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.92);
+      color: rgba(32,31,50,.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex: 0 0 auto;
+    }
+
+    .cat-title {
+      margin-top: 18px;
+      font-size: 27px;
+      line-height: 1.06;
+      letter-spacing: -0.05em;
+      font-weight: 900;
+      max-width: 220px;
+    }
+
+    .cat-sub {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: .92;
+    }
+
+    .cat-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .details-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      min-width: 172px;
+      height: 48px;
+      padding-left: 18px;
+      border-radius: 999px;
+      background: rgba(34,32,66,.96);
+      color: white;
+      font-size: 14px;
+      font-weight: 800;
+      overflow: hidden;
+    }
+
+    .details-pill i {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #2f2d58;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: normal;
+      font-size: 18px;
+      margin-right: 1px;
+    }
+
+    .see-next {
+      font-size: 15px;
+      font-weight: 800;
+      color: rgba(255,255,255,.94);
+      white-space: nowrap;
+    }
+
+    .cat-layer .mini-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .cat-layer .heart-btn {
+      width: 28px;
+      height: 28px;
+      font-size: 14px;
+      background: rgba(255,255,255,.82);
+    }
+
+    .cat-layer .mini-brand {
+      font-size: 13px;
+    }
+
+    .discover-copy {
+      margin-top: 18px;
+      font-size: 20px;
+      line-height: 1.18;
+      letter-spacing: -0.04em;
+      font-weight: 900;
+      color: white;
+      max-width: 300px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      border: none;
+      background: rgba(255,255,255,.95);
+      box-shadow: 0 10px 22px rgba(25,20,54,.08);
+      font-size: 24px;
+      color: var(--purple);
+    }
+
+    .screen-title {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      color: var(--purple);
+    }
+
+    .job-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .job-card {
+      padding: 16px;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .job-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .company {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .job-name {
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      color: var(--purple);
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,106,0,.12);
+      color: var(--orange);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .job-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .meta-pill {
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: #f6f4fb;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .job-cta {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--orange);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .arrow-pill {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--purple);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .job-summary {
+      background: linear-gradient(180deg, var(--card-dark), var(--card-dark-2));
+      color: white;
+      border-radius: 30px;
+      padding: 20px;
+      box-shadow: var(--shadow-strong);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .job-summary::after {
+      content: "";
+      position: absolute;
+      inset: auto -24px -52px auto;
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(255,106,0,.22), transparent 68%);
+      pointer-events: none;
+    }
+
+    .job-summary h3 {
+      margin: 6px 0 0;
+      font-size: 26px;
+      line-height: 1.06;
+      letter-spacing: -0.05em;
+    }
+
+    .job-summary p {
+      margin: 10px 0 0;
+      color: rgba(255,255,255,.74);
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 280px;
+    }
+
+    .summary-badge {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,106,0,.16);
+      color: #ffc398;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .question-card {
+      padding: 18px;
+    }
+
+    .question-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      color: var(--purple);
+    }
+
+    .option-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .option-group.schedule {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .option-btn {
+      padding: 14px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(32,31,50,.08);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      transition: all .18s ease;
+      min-height: 54px;
+    }
+
+    .option-btn.active {
+      background: linear-gradient(90deg, var(--orange), var(--orange-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 16px 24px rgba(255,106,0,.22);
+    }
+
+    .ok-btn {
+      margin-top: auto;
+      width: 100%;
+      border: none;
+      border-radius: 22px;
+      padding: 18px 20px;
+      background: linear-gradient(90deg, var(--orange), var(--orange-2));
+      color: white;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 22px 30px rgba(255,106,0,.24);
+      transition: transform .18s ease, opacity .18s ease;
+    }
+
+    .ok-btn:active { transform: scale(.985); }
+    .ok-btn:disabled { opacity: .44; box-shadow: none; }
+
+    .success {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(255,255,255,.98), rgba(247,242,252,.98));
+      z-index: 25;
+      overflow: hidden;
+    }
+
+    .success.show { display: flex; }
+
+    .check-wrap {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #30c26f, #24a55d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 56px;
+      font-weight: 900;
+      box-shadow: 0 24px 44px rgba(41,185,109,.28);
+      animation: pop .42s ease forwards;
+      z-index: 2;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(.65); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .confetti,
+    .bursts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 18px;
+      border-radius: 4px;
+      opacity: 0;
+      animation: fall 1.6s linear forwards;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(110vh) rotate(760deg); opacity: 1; }
+    }
+
+    .burst {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .spark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 4px;
+      height: 26px;
+      border-radius: 999px;
+      transform-origin: center bottom;
+      opacity: 0;
+      animation: spark .88s ease-out forwards;
+    }
+
+    @keyframes spark {
+      0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+      18% { opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.12); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="screen active" id="screenCategories">
+      <div class="topbar">
+        <div class="brand">JobStart</div>
+        <div class="top-pill">Entry Level</div>
+      </div>
+
+      <div class="categories-stage">
+        <div class="swipe-wrap">
+          <div class="card-stack" id="categoryGrid"></div>
+        </div>
+
+        <div class="discover-copy">
+          Discover more about job roles that may match your preferences!
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screenJobs">
+      <div class="header-row">
+        <button class="back-btn" id="backToCategories" type="button">‹</button>
+        <div class="screen-title" id="jobsTitle">Jobs</div>
+      </div>
+      <div class="job-list" id="jobList"></div>
+    </section>
+
+    <section class="screen" id="screenDetails">
+      <div class="header-row">
+        <button class="back-btn" id="backToJobs" type="button">‹</button>
+        <div class="screen-title">Job details</div>
+      </div>
+
+      <div class="job-summary">
+        <div class="summary-badge">Entry level</div>
+        <h3 id="selectedJobTitle">Job Title</h3>
+        <p id="selectedJobText">A starter role with support for beginners.</p>
+      </div>
+
+      <div class="question-card">
+        <h3 class="question-title">What is your English level?</h3>
+        <div class="option-group" data-question="english">
+          <button class="option-btn" type="button" data-value="Basic">Basic</button>
+          <button class="option-btn" type="button" data-value="Intermediate">Intermediate</button>
+          <button class="option-btn" type="button" data-value="Upper-Intermediate">Upper-Intermediate</button>
+          <button class="option-btn" type="button" data-value="Advanced">Advanced</button>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <h3 class="question-title">Choose your work schedule</h3>
+        <div class="option-group schedule" data-question="schedule">
+          <button class="option-btn" type="button" data-value="Fixed">Fixed</button>
+          <button class="option-btn" type="button" data-value="Part-Time">Part-Time</button>
+          <button class="option-btn" type="button" data-value="Flexible">Flexible</button>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <h3 class="question-title">Do you need training?</h3>
+        <div class="option-group" data-question="training">
+          <button class="option-btn" type="button" data-value="Yes">Yes</button>
+          <button class="option-btn" type="button" data-value="No">No</button>
+        </div>
+      </div>
+
+      <button class="ok-btn" id="okBtn" disabled>OK</button>
+    </section>
+
+    <div class="success" id="successScreen">
+      <div class="confetti" id="confetti"></div>
+      <div class="bursts" id="bursts"></div>
+      <div class="check-wrap">✓</div>
+    </div>
+  </div>
+
+  <script>
+    const data = [
+      {
+        id: 'acting',
+        icon: '🎭',
+        name: 'Acting',
+        note: 'Creative performance roles',
+        color: 'orange',
+        jobs: [
+          { company: 'StageLine', title: 'Background Actor', location: 'Studio Set', schedule: 'Flexible', text: 'Support film and commercial shoots in an entry level on-set acting role.', entry: true },
+          { company: 'SceneWorks', title: 'Casting Assistant Performer', location: 'Production House', schedule: 'Part-Time', text: 'Join beginner-friendly casting sessions and help with live performance support.', entry: true },
+          { company: 'BrightFrame', title: 'Junior Commercial Actor', location: 'Media Studio', schedule: 'Fixed', text: 'Take part in ad shoots with clear guidance and structured beginner training.', entry: true },
+          { company: 'North Star Talent', title: 'Voice Over Artist', location: 'Remote Studio', schedule: 'Flexible', text: 'Record scripts and character lines for media projects with creative direction.', entry: false },
+          { company: 'Studio Ember', title: 'Stage Performer', location: 'Event Hall', schedule: 'Fixed', text: 'Perform in live entertainment shows with rehearsals and team production work.', entry: false },
+          { company: 'Golden Take', title: 'Commercial Presenter', location: 'Advertising Set', schedule: 'Part-Time', text: 'Present products and scripted scenes for digital and TV ad campaigns.', entry: false }
+        ]
+      },
+      {
+        id: 'oil',
+        icon: '🛢️',
+        name: 'Oil Rig',
+        note: 'Offshore starter roles',
+        color: 'pink',
+        jobs: [
+          { company: 'NorthCore Energy', title: 'Rig Support Assistant', location: 'Offshore Platform', schedule: 'Fixed', text: 'Assist crew members with basic entry level rig operations and safety routines.', entry: true },
+          { company: 'BlueTorch', title: 'Trainee Deck Utility', location: 'Energy Base', schedule: 'Flexible', text: 'Start in a utility role with guided tasks and training for offshore work.', entry: true },
+          { company: 'OceanDrill', title: 'Junior Maintenance Helper', location: 'Supply Vessel', schedule: 'Part-Time', text: 'Support daily maintenance checks and learn core procedures on energy sites.', entry: true },
+          { company: 'DeepHarbor', title: 'Offshore Equipment Operator', location: 'Rig Zone', schedule: 'Fixed', text: 'Operate supervised machinery and support daily drilling operations offshore.', entry: false },
+          { company: 'IronCurrent', title: 'Rig Logistics Coordinator', location: 'Port Base', schedule: 'Flexible', text: 'Coordinate supplies, crew rotations and delivery schedules for platform teams.', entry: false },
+          { company: 'Atlas Fuel', title: 'Platform Safety Technician', location: 'Offshore Unit', schedule: 'Part-Time', text: 'Monitor safety systems and support inspections in active offshore environments.', entry: false }
+        ]
+      },
+      {
+        id: 'marine',
+        icon: '⚓',
+        name: 'Marine Work',
+        note: 'Deck and port careers',
+        color: 'cyan',
+        jobs: [
+          { company: 'HarborBridge', title: 'Deckhand Assistant', location: 'Port Area', schedule: 'Fixed', text: 'Help with deck tasks, mooring support and basic vessel preparation.', entry: true },
+          { company: 'SeaRoute', title: 'Port Operations Trainee', location: 'Marine Terminal', schedule: 'Part-Time', text: 'Learn cargo-side operations and support movement around the terminal.', entry: true },
+          { company: 'WavePoint', title: 'Junior Vessel Support Crew', location: 'Dock Station', schedule: 'Flexible', text: 'Begin in a supervised marine support role with practical onboarding.', entry: true },
+          { company: 'Blue Anchor', title: 'Marine Technician', location: 'Service Harbor', schedule: 'Fixed', text: 'Support vessel maintenance systems and assist with marine equipment repair.', entry: false },
+          { company: 'Ocean Lane', title: 'Cargo Operations Specialist', location: 'Port Terminal', schedule: 'Part-Time', text: 'Manage loading plans, dock coordination and vessel turnaround support.', entry: false },
+          { company: 'SeaLine Pro', title: 'Navigation Support Officer', location: 'Bridge Team', schedule: 'Flexible', text: 'Assist route prep and onboard navigation systems with experienced crew.', entry: false }
+        ]
+      },
+      {
+        id: 'electric',
+        icon: '⚡',
+        name: 'Electrical Work',
+        note: 'Power and wiring roles',
+        color: 'green',
+        jobs: [
+          { company: 'VoltGrid', title: 'Electrical Helper', location: 'Site Team', schedule: 'Fixed', text: 'Support technicians with simple setup, tools and safe basic electrical tasks.', entry: true },
+          { company: 'BrightWire', title: 'Junior Cable Installer', location: 'Field Work', schedule: 'Flexible', text: 'Work on entry level cable installation with training and clear supervision.', entry: true },
+          { company: 'Pulse Systems', title: 'Trainee Power Assistant', location: 'Control Room', schedule: 'Part-Time', text: 'Help with monitoring and routine support in beginner-friendly power roles.', entry: true },
+          { company: 'GridNova', title: 'Industrial Electrician', location: 'Plant Site', schedule: 'Fixed', text: 'Install and service advanced electrical systems in industrial environments.', entry: false },
+          { company: 'ArcLine', title: 'Power Distribution Technician', location: 'Utility Field', schedule: 'Flexible', text: 'Support power line service and manage active distribution equipment.', entry: false },
+          { company: 'CurrentLab', title: 'Control Panel Specialist', location: 'Factory Unit', schedule: 'Part-Time', text: 'Assemble and troubleshoot control panels for technical power systems.', entry: false }
+        ]
+      },
+      {
+        id: 'construction',
+        icon: '🏗️',
+        name: 'Construction',
+        note: 'Hands-on site work',
+        color: 'purple',
+        jobs: [
+          { company: 'BuildSpan', title: 'Site Labor Assistant', location: 'Construction Site', schedule: 'Fixed', text: 'Support crews with materials, setup and simple beginner-level site tasks.', entry: true },
+          { company: 'UrbanFrame', title: 'Junior Concrete Helper', location: 'Project Zone', schedule: 'Part-Time', text: 'Learn the basics of surface prep, mixing support and site organization.', entry: true },
+          { company: 'CoreStone', title: 'Trainee Scaffold Support', location: 'Building Site', schedule: 'Flexible', text: 'Work with a team on scaffold support under guided safety instruction.', entry: true },
+          { company: 'BrickCore', title: 'Formwork Carpenter', location: 'Site Build', schedule: 'Fixed', text: 'Assemble structural formwork systems and prepare framed concrete sections.', entry: false },
+          { company: 'HighMark', title: 'Equipment Operator', location: 'Heavy Site', schedule: 'Part-Time', text: 'Operate site machinery and support earthwork and lifting tasks.', entry: false },
+          { company: 'StoneAxis', title: 'Structural Installer', location: 'Tower Project', schedule: 'Flexible', text: 'Install structural parts and work with teams on advanced site assembly.', entry: false }
+        ]
+      },
+      {
+        id: 'warehouse',
+        icon: '📦',
+        name: 'Warehouse',
+        note: 'Fast-start logistics jobs',
+        color: 'navy',
+        jobs: [
+          { company: 'QuickDock', title: 'Warehouse Picker', location: 'Distribution Hub', schedule: 'Part-Time', text: 'Pick, scan and sort products in an entry level warehouse position.', entry: true },
+          { company: 'StackFlow', title: 'Packing Assistant', location: 'Fulfillment Center', schedule: 'Flexible', text: 'Help prepare packages and support outbound orders with onboarding.', entry: true },
+          { company: 'LoadPoint', title: 'Junior Inventory Helper', location: 'Storage Facility', schedule: 'Fixed', text: 'Assist with stock checks and simple inventory support tasks.', entry: true },
+          { company: 'MoveGrid', title: 'Forklift Operator', location: 'Logistics Center', schedule: 'Fixed', text: 'Move pallets and manage warehouse transport flows with lifting equipment.', entry: false },
+          { company: 'OrderLine', title: 'Shipping Coordinator', location: 'Dispatch Floor', schedule: 'Part-Time', text: 'Handle shipping documents and coordinate outbound warehouse schedules.', entry: false },
+          { company: 'BoxScale', title: 'Inbound Operations Specialist', location: 'Receiving Dock', schedule: 'Flexible', text: 'Process incoming deliveries and manage warehouse intake operations.', entry: false }
+        ]
+      }
+    ];
+
+    const screenCategories = document.getElementById('screenCategories');
+    const screenJobs = document.getElementById('screenJobs');
+    const screenDetails = document.getElementById('screenDetails');
+    const categoryGrid = document.getElementById('categoryGrid');
+    const jobList = document.getElementById('jobList');
+    const jobsTitle = document.getElementById('jobsTitle');
+    const selectedJobTitle = document.getElementById('selectedJobTitle');
+    const selectedJobText = document.getElementById('selectedJobText');
+    const backToCategories = document.getElementById('backToCategories');
+    const backToJobs = document.getElementById('backToJobs');
+    const okBtn = document.getElementById('okBtn');
+    const successScreen = document.getElementById('successScreen');
+    const confetti = document.getElementById('confetti');
+    const bursts = document.getElementById('bursts');
+
+    const layerColors = [
+      { bg: '#9be130', text: '#1d2a03' },
+      { bg: '#f29ca5', text: '#43161f' },
+      { bg: '#35c1d2', text: '#062c30' }
+    ];
+
+    let currentCategory = null;
+    let currentJob = null;
+    const answers = { english: null, schedule: null, training: null };
+
+    function showScreen(target) {
+      [screenCategories, screenJobs, screenDetails].forEach(screen => screen.classList.remove('active'));
+      target.classList.add('active');
+    }
+
+    function renderCategories() {
+      categoryGrid.innerHTML = '';
+      data.forEach((category, index) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'category-card';
+        if (index === 1) card.classList.add('stack-1');
+        if (index === 2) card.classList.add('stack-2');
+        if (index > 2) card.classList.add('stack-hidden');
+
+        const l1 = layerColors[0];
+        const l2 = layerColors[1];
+        const l3 = layerColors[2];
+
+        card.innerHTML = `
+          <div class="cat-shell">
+            <div class="cat-layer cat-layer-1" style="background:${l1.bg}; color:${l1.text}">
+              <div class="mini-brand">
+                <div class="mini-icon">${category.icon}</div>
+                <span>${category.name}</span>
+              </div>
+              <div class="heart-btn">♡</div>
+            </div>
+
+            <div class="cat-layer cat-layer-2" style="background:${l2.bg}; color:${l2.text}">
+              <div class="mini-brand">
+                <div class="mini-icon">${category.icon}</div>
+                <span>${category.name}</span>
+              </div>
+              <div class="heart-btn">♡</div>
+            </div>
+
+            <div class="cat-layer cat-layer-3" style="background:${l3.bg}; color:${l3.text}">
+              <div class="mini-brand">
+                <div class="mini-icon">${category.icon}</div>
+                <span>${category.name}</span>
+              </div>
+              <div class="heart-btn">♡</div>
+            </div>
+
+            <div class="cat-front ${category.color}">
+              <div>
+                <div class="cat-topline">
+                  <div class="mini-brand">
+                    <div class="mini-icon">${category.icon}</div>
+                    <span>${category.name}</span>
+                  </div>
+                  <div class="heart-btn">♡</div>
+                </div>
+
+                <div class="cat-title">${category.name}<br>Jobs</div>
+                <div class="cat-sub">${category.note}</div>
+              </div>
+
+              <div class="cat-actions">
+                <div class="details-pill">See Details <i>↗</i></div>
+                <div class="see-next">See Next</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        attachSwipe(card);
+        card.addEventListener('click', () => openCategory(category));
+        categoryGrid.appendChild(card);
+      });
+      refreshStack();
+    }
+
+    function refreshStack() {
+      const cards = [...categoryGrid.querySelectorAll('.category-card')].filter(card => !card.classList.contains('stack-hidden'));
+      cards.forEach((card, index) => {
+        card.style.zIndex = String(30 - index);
+        card.classList.remove('stack-1', 'stack-2');
+        if (index === 1) card.classList.add('stack-1');
+        if (index === 2) card.classList.add('stack-2');
+      });
+    }
+
+    function moveCardToBack(card) {
+      card.classList.add('stack-hidden');
+      categoryGrid.appendChild(card);
+      requestAnimationFrame(() => {
+        card.classList.remove('stack-hidden');
+        card.style.transform = '';
+        card.style.opacity = '';
+        refreshStack();
+      });
+    }
+
+    function topVisibleCard() {
+      return [...categoryGrid.querySelectorAll('.category-card')].find(card => {
+        return !card.classList.contains('stack-1') && !card.classList.contains('stack-2') && !card.classList.contains('stack-hidden');
+      });
+    }
+
+    function attachSwipe(card) {
+      let startX = 0;
+      let currentX = 0;
+      let dragging = false;
+      let moved = false;
+
+      const pointerMove = (event) => {
+        if (!dragging) return;
+        currentX = event.clientX - startX;
+        if (Math.abs(currentX) > 8) moved = true;
+        card.style.transform = `translateX(${currentX}px) rotate(${currentX / 16}deg)`;
+        card.style.opacity = String(Math.max(0.55, 1 - Math.abs(currentX) / 220));
+      };
+
+      const pointerUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        window.removeEventListener('pointermove', pointerMove);
+        window.removeEventListener('pointerup', pointerUp);
+
+        const passed = Math.abs(currentX) > 90;
+        if (passed) {
+          const direction = currentX > 0 ? 1 : -1;
+          card.style.transition = 'transform .24s ease, opacity .24s ease';
+          card.style.transform = `translateX(${direction * 520}px) rotate(${direction * 20}deg)`;
+          card.style.opacity = '0';
+          setTimeout(() => {
+            card.style.transition = '';
+            moveCardToBack(card);
+          }, 240);
+        } else {
+          card.style.transition = 'transform .22s ease, opacity .22s ease';
+          card.style.transform = '';
+          card.style.opacity = '';
+          setTimeout(() => { card.style.transition = ''; }, 220);
+        }
+      };
+
+      card.addEventListener('pointerdown', (event) => {
+        if (topVisibleCard() !== card) return;
+        dragging = true;
+        moved = false;
+        startX = event.clientX;
+        currentX = 0;
+        card.setPointerCapture(event.pointerId);
+        window.addEventListener('pointermove', pointerMove);
+        window.addEventListener('pointerup', pointerUp);
+      });
+
+      card.addEventListener('click', (event) => {
+        if (topVisibleCard() !== card || moved) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }, true);
+    }
+
+    function openCategory(category) {
+      currentCategory = category;
+      jobsTitle.textContent = category.name;
+      jobList.innerHTML = '';
+
+      category.jobs.forEach(job => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'job-card';
+        card.innerHTML = `
+          <div class="job-top">
+            <div>
+              <div class="company">${job.company}</div>
+              <div class="job-name">${job.title}</div>
+            </div>
+            <div class="badge">${job.entry ? 'Entry Level' : 'Open Role'}</div>
+          </div>
+          <div class="job-meta">
+            <div class="meta-pill">${job.location}</div>
+            <div class="meta-pill">${job.schedule}</div>
+            <div class="meta-pill">${job.entry ? 'Beginner Friendly' : 'Experience Preferred'}</div>
+          </div>
+          <div class="job-cta">
+            <span>Open vacancy</span>
+            <span class="arrow-pill">↗</span>
+          </div>
+        `;
+        card.addEventListener('click', () => openJob(job));
+        jobList.appendChild(card);
+      });
+
+      showScreen(screenJobs);
+    }
+
+    function openJob(job) {
+      currentJob = job;
+      selectedJobTitle.textContent = job.title;
+      selectedJobText.textContent = job.text;
+      document.querySelector('.summary-badge').textContent = job.entry ? 'Entry level' : 'Open role';
+      answers.english = null;
+      answers.schedule = null;
+      answers.training = null;
+      document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('active'));
+      okBtn.disabled = true;
+      showScreen(screenDetails);
+    }
+
+    function validate() {
+      okBtn.disabled = !(answers.english && answers.schedule && answers.training);
+    }
+
+    document.querySelectorAll('[data-question]').forEach(group => {
+      group.addEventListener('click', event => {
+        const btn = event.target.closest('.option-btn');
+        if (!btn) return;
+        group.querySelectorAll('.option-btn').forEach(item => item.classList.remove('active'));
+        btn.classList.add('active');
+        answers[group.dataset.question] = btn.dataset.value;
+        validate();
+      });
+    });
+
+    backToCategories.addEventListener('click', () => showScreen(screenCategories));
+    backToJobs.addEventListener('click', () => showScreen(screenJobs));
+
+    function makeConfetti() {
+      confetti.innerHTML = '';
+      const colors = ['#ff6a00', '#ff8a33', '#2b2852', '#29b96d', '#ffd66e', '#ffffff'];
+
+      for (let i = 0; i < 170; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * .55) + 's';
+        piece.style.animationDuration = (1.2 + Math.random() * .9) + 's';
+        piece.style.width = (6 + Math.random() * 10) + 'px';
+        piece.style.height = (10 + Math.random() * 16) + 'px';
+        confetti.appendChild(piece);
+      }
+    }
+
+    function makeBursts() {
+      bursts.innerHTML = '';
+      const burstColors = ['#ff6a00', '#ff8a33', '#2b2852', '#29b96d', '#ffd66e'];
+      const points = [
+        { x: 18, y: 24 },
+        { x: 82, y: 20 },
+        { x: 14, y: 68 },
+        { x: 86, y: 70 },
+        { x: 50, y: 18 },
+        { x: 50, y: 78 }
+      ];
+
+      points.forEach((point, idx) => {
+        const burst = document.createElement('div');
+        burst.className = 'burst';
+        burst.style.left = point.x + '%';
+        burst.style.top = point.y + '%';
+
+        for (let i = 0; i < 12; i++) {
+          const spark = document.createElement('div');
+          spark.className = 'spark';
+          spark.style.background = burstColors[(i + idx) % burstColors.length];
+          spark.style.transform = `translate(-50%, -50%) rotate(${i * 30}deg) translateY(-18px)`;
+          spark.style.animationDelay = `${idx * 0.08}s`;
+          burst.appendChild(spark);
+        }
+
+        bursts.appendChild(burst);
+      });
+    }
+
+    okBtn.addEventListener('click', () => {
+      successScreen.classList.add('show');
+      makeConfetti();
+      makeBursts();
+    });
+
+    renderCategories();
+  </script>
+</body>
+</html>
